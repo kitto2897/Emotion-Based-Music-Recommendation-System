@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Emotion Music Player</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+/* ===== GLOBAL ===== */
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+                url("/static/bg.jpg");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: white;
+}
+
+/* ===== NAVBAR ===== */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 40px;
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(10px);
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.tagline {
+    font-size: 16px;
+    font-weight: 600;
+    color: #00f5d4;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-shadow: 0 0 10px #00f5d4;
+}
+
+/* ===== MAIN CONTAINER ===== */
+.container {
+    text-align: center;
+    padding: 60px 20px;
+}
+
+.title {
+    font-size: 42px;
+    margin-bottom: 30px;
+}
+
+/* ===== SEARCH BAR ===== */
+.search-wrapper {
+    display: flex;
+    justify-content: center;
+    position: relative;
+    z-index: 1000;
+}
+
+.search-bar {
+    width: 500px;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(15px);
+    border-radius: 50px;
+    display: flex;
+    align-items: center;
+    padding: 15px 25px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+.search-bar input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    outline: none;
+    color: white;
+    font-size: 18px;
+}
+
+.mic {
+    cursor: pointer;
+    font-size: 22px;
+    transition: 0.3s;
+}
+
+.mic.listening {
+    color: #ff4b2b;
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+
+/* ===== DROPDOWN ===== */
+.dropdown {
+    position: absolute;
+    top: 65px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 500px;
+    background: rgba(0,0,0,0.9);
+    border-radius: 10px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    z-index: 9999;
+    display: none;
+}
+
+.dropdown div {
+    padding: 15px 20px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: 0.3s;
+}
+
+.dropdown div:hover {
+    background: rgba(255,255,255,0.2);
+}
+
+/* ===== BUTTON ===== */
+.camera-btn {
+    margin-top: 30px;
+    padding: 12px 30px;
+    border: none;
+    border-radius: 25px;
+    background: #00f5d4;
+    color: black;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.camera-btn:hover {
+    transform: scale(1.1);
+}
+
+/* ===== RESULT ===== */
+#mood-result {
+    margin-top: 40px;
+    font-size: 26px;
+    font-weight: bold;
+    color: #00f5d4;
+}
+
+/* ===== SONG CARDS ===== */
+.song-grid {
+    margin-top: 40px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 25px;
+    padding: 0 40px;
+    position: relative;
+    z-index: 1;
+}
+
+.song-card {
+    background: rgba(255,255,255,0.08);
+    padding: 25px;
+    border-radius: 20px;
+    backdrop-filter: blur(15px);
+    transition: all 0.4s ease;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.song-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    transition: left 0.5s;
+}
+
+.song-card:hover::before {
+    left: 100%;
+}
+
+.song-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+}
+
+.current-song {
+    border: 3px solid #00f5d4;
+    box-shadow: 0 0 30px rgba(0,245,212,0.6);
+    animation: glow 2s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+    from { box-shadow: 0 0 30px rgba(0,245,212,0.6); }
+    to { box-shadow: 0 0 50px rgba(0,245,212,0.9); }
+}
+
+/* 🔥 SUPER ATTRACTIVE SEEK BUTTONS */
+.seek-controls {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin: 15px 0;
+    padding: 10px;
+}
+
+.seek-btn {
+    width: 55px;
+    height: 55px;
+    border: none;
+    border-radius: 50%;
+    font-size: 20px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+}
+
+.seek-btn-back {
+    background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+    color: white;
+}
+
+.seek-btn-play {
+    background: linear-gradient(135deg, #00f5d4, #00c9a7);
+    color: black;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.seek-btn-forward {
+    background: linear-gradient(135deg, #4facfe, #00f2fe);
+    color: white;
+}
+
+.seek-btn:hover {
+    transform: scale(1.15) translateY(-3px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+}
+
+.seek-btn:active {
+    transform: scale(0.95);
+}
+
+/* 🔥 Button shine effect */
+.seek-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    transition: left 0.5s;
+}
+
+.seek-btn:hover::before {
+    left: 100%;
+}
+
+audio {
+    width: 100%;
+    margin-top: 10px;
+    border-radius: 10px;
+}
+
+/* ===== FOOTER ===== */
+.footer {
+    text-align: center;
+    padding: 20px;
+    margin-top: 60px;
+    background: rgba(255,255,255,0.05);
+}
+</style>
+</head>
+
+<body>
+<div class="navbar">
+    <div class="logo">🎵 Emotion Based Music Recommendation </div>
+    <div class="tagline">
+        Mood Badlo Music Apne Aap Milega 🎧
+    </div>
+</div>
+
+<div class="container">
+    <div class="title">Discover Music by Your Mood</div>
+
+    <div class="search-wrapper">
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Select Mood" readonly onclick="toggleDropdown()">
+            <span class="mic" id="micIcon" onclick="voiceSearch()">🎤</span>
+        </div>
+
+        <div class="dropdown" id="dropdown">
+            <div onclick="selectMood('Happy')">Happy</div>
+            <div onclick="selectMood('Sad')">Sad</div>
+            <div onclick="selectMood('Angry')">Angry</div>
+            <div onclick="selectMood('Neutral')">Neutral</div>
+            <div onclick="selectMood('Motivated')">Motivated</div>
+            <div onclick="selectMood('Trending')">Trending</div>
+        </div>
+    </div>
+
+    <button class="camera-btn" onclick="detectCamera()">Detect via Camera</button>
+
+    <div id="mood-result"></div>
+    <div class="song-grid" id="songs"></div>
+</div>
+
+<div class="footer">
+    © 2026 Emotion Music Player | Built with ❤️
+</div>
+
+<script>
+let currentPlaying = null;
+let songQueue = [];
+let players = [];
+
+// 🔥 FIXED: Stop all other songs function
+function stopAllOtherSongs(exceptIndex) {
+    players.forEach((player, index) => {
+        if (index !== exceptIndex && player) {
+            player.pause();
+            player.currentTime = 0;
+        }
+    });
+}
+
+function toggleDropdown(){
+    let d = document.getElementById("dropdown");
+    d.style.display = d.style.display === "block" ? "none" : "block";
+}
+
+function selectMood(mood){
+    document.getElementById("searchInput").value = mood;
+    document.getElementById("dropdown").style.display = "none";
+    showMood(mood);
+}
+
+function voiceSearch(){
+    if(currentPlaying){
+        currentPlaying.pause();
+        currentPlaying.currentTime = 0;
+    }
+
+    let mic = document.getElementById("micIcon");
+    mic.classList.add("listening");
+
+    fetch("/voice")
+    .then(res=>res.json())
+    .then(data=>{
+        mic.classList.remove("listening");
+        document.getElementById("searchInput").value = data.mood;
+        showMood(data.mood);
+    })
+    .catch(()=>{
+        mic.classList.remove("listening");
+    });
+}
+
+function detectCamera(){
+    fetch("/camera")
+    .then(res=>res.json())
+    .then(data=>{
+        document.getElementById("searchInput").value = data.mood;
+        showMood(data.mood);
+    });
+}
+
+function showMood(mood){
+    document.getElementById("mood-result").innerHTML = "Detected Mood: " + mood;
+
+    fetch("/get_playlist",{
+        method:"POST",
+        headers:{"Content-Type":"application/x-www-form-urlencoded"},
+        body:"mood="+mood
+    })
+    .then(res=>res.json())
+    .then(songs=>{
+        let songsDiv=document.getElementById("songs");
+        songsDiv.innerHTML="";
+
+        songQueue = songs.map(song => `/static/${mood}/${song}`);
+
+        songs.forEach((song, index) => {
+            songsDiv.innerHTML+=`
+            <div class="song-card" id="song-card-${index}">
+                <h4>${song}</h4>
+                <div class="seek-controls">
+                    <button class="seek-btn seek-btn-back" onclick="seekBackward(${index})" title="10 sec back">⏪</button>
+                    <button class="seek-btn seek-btn-play" onclick="playSong(${index})" title="Play/Pause">▶️</button>
+                    <button class="seek-btn seek-btn-forward" onclick="seekForward(${index})" title="10 sec forward">⏩</button>
+                </div>
+                <audio controls class="audio-player" id="audio-${index}">
+                    <source src="/static/${mood}/${song}" type="audio/mp4">
+                </audio>
+            </div>
+            `;
+        });
+
+        setTimeout(setupAudioPlayers, 200);
+    });
+}
+
+function setupAudioPlayers() {
+    players = Array.from(document.querySelectorAll(".audio-player"));
+    
+    players.forEach((player, index) => {
+        player.addEventListener("play", function(){
+            // 🔥 FIXED: Stop all other songs first
+            stopAllOtherSongs(index);
+            
+            currentPlaying = player;
+            document.querySelectorAll('.song-card').forEach(card => card.classList.remove('current-song'));
+            document.getElementById(`song-card-${index}`).classList.add('current-song');
+        });
+
+        player.addEventListener("pause", function(){
+            if (currentPlaying === player) {
+                currentPlaying = null;
+            }
+        });
+
+        player.addEventListener("ended", function() {
+            currentPlaying = null;
+            const nextIndex = (index + 1) % players.length;
+            playSong(nextIndex);
+        });
+    });
+}
+
+function playSong(index) {
+    const player = document.getElementById(`audio-${index}`);
+    if(player) {
+        // 🔥 FIXED: Stop all other songs before playing this one
+        stopAllOtherSongs(index);
+        
+        if(player.paused || player.ended) {
+            player.play();
+        } else {
+            player.pause();
+        }
+    }
+}
+
+function seekForward(index) {
+    const player = document.getElementById(`audio-${index}`);
+    if(player && !isNaN(player.duration)) {
+        player.currentTime = Math.min(player.currentTime + 10, player.duration);
+        if(player.paused) {
+            stopAllOtherSongs(index);
+            player.play();
+        }
+    }
+}
+
+function seekBackward(index) {
+    const player = document.getElementById(`audio-${index}`);
+    if(player) {
+        player.currentTime = Math.max(player.currentTime - 10, 0);
+        if(player.paused) {
+            stopAllOtherSongs(index);
+            player.play();
+        }
+    }
+}
+</script>
+
+</body>
+</html>
